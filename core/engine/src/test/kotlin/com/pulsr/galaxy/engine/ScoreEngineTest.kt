@@ -92,4 +92,50 @@ class ScoreEngineTest {
 
         assertNull(HrvCalculator.computeFromIbi(listOf(100.0, 800.0)))
     }
+
+    @Test
+    fun `demo data source generates 30 days and produces valid scores and body age`() {
+        val profile = UserProfile(age = 30, sex = Sex.MALE)
+        val rawDays = DemoDataSource.generateDays(daysCount = 30, zoneId = ZoneOffset.UTC)
+        assertEquals(30, rawDays.size)
+
+        val scores = ScoreEngine.score(rawDays, profile, ZoneOffset.UTC)
+        assertEquals(30, scores.size)
+        assertFalse(scores.last().isCalibrating)
+        assertNotNull(scores.last().recovery)
+        // Dias pares no DemoDataSource têm treino, gerando Strain > 0
+        assertTrue(scores[28].strain > 0.0)
+
+        val bodyAge = ScoreEngine.bodyAge(scores, profile)
+        assertNotNull(bodyAge)
+        assertTrue(bodyAge!!.factors.isNotEmpty())
+
+        val (title, body) = Insights.headline(scores.last())
+        assertTrue(title.isNotBlank() && body.isNotBlank())
+    }
+
+    @Test
+    fun `journal engine computes recovery impact when at least 3 yes and 3 no samples exist`() {
+        val profile = UserProfile(age = 30, sex = Sex.MALE)
+        val start = LocalDate.of(2026, 12, 1)
+        val rawDays = (0 until 10).map { i ->
+            val prevWasAlcohol = (i - 1) in listOf(0, 2, 4)
+            RawDay(
+                date = start.plusDays(i.toLong()),
+                hrvSdnnMs = if (prevWasAlcohol) 34.0 else 56.0,
+                restingHr = if (prevWasAlcohol) 66.0 else 56.0,
+            )
+        }
+        val scores = ScoreEngine.score(rawDays, profile, ZoneOffset.UTC)
+        val entries = (0 until 8).map { i ->
+            JournalEntry(
+                date = start.plusDays(i.toLong()),
+                behaviors = mapOf("alcool" to (i in listOf(0, 2, 4))),
+            )
+        }
+        val impacts = JournalEngine.computeImpacts(entries, scores)
+        assertEquals(1, impacts.size)
+        assertEquals("alcool", impacts.first().behavior)
+        assertTrue(impacts.first().percentChange < -10.0)
+    }
 }
