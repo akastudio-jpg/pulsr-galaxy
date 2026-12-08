@@ -1,8 +1,8 @@
 # 04 — Roadmap de Implementação
 
 ## Fase 1 — Fundação & `ScoreEngine.kt` (S25 Standalone / Demo)
-- [ ] Criar projeto Gradle multi-módulo (`:core:engine`, `:app`, `:wear`).
-- [ ] Portar `ScoreEngine.swift` → `ScoreEngine.kt` com testes unitários validando os mesmos inputs/outputs do `docs/ALGORITHMS.md` do Pulsr:
+- [x] Criar projeto Gradle multi-módulo (`:core:engine`, `:app`, `:wear`).
+- [x] Portar `ScoreEngine.swift` → `ScoreEngine.kt` com testes unitários validando os mesmos inputs/outputs do `docs/ALGORITHMS.md` do Pulsr:
   - Baseline de 30 dias + prior shrinkage (4 noites).
   - Recovery (0–100%), Strain (Banister TRIMP + Tanaka), Sleep Need/Performance, Stress (0–3), Body Age.
 - [ ] Criar `DemoDataSource` para validar UI e gráficos no Galaxy S25 imediatamente.
